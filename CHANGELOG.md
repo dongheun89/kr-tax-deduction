@@ -1,0 +1,23 @@
+# Changelog
+
+형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고,
+버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
+
+## [Unreleased]
+
+## [0.1.0]
+
+첫 공개 버전.
+
+### Added
+
+- `deduction()` — 종류별 사용액에서 신용카드 등 소득공제 예상액 계산
+  (총급여 25% 최저사용금액 차감 순서, 기본한도·추가한도 반영).
+- `classify()` — 거래 한 건의 공제 종류 판정(신용·체크·문화·전통시장·대중교통).
+- `report()` — 거래 목록에서 종류별 합계와 연말 예상 공제액.
+- `validate_settings()` — 총급여·자녀 수·카드사 구분 입력 검증.
+- `rules_for()`, `RULES` — 2026년 사용분 규칙. 없는 연도는 최신 규칙으로 대체하고 알려 줌.
+- 타입 힌트(`py.typed`), 런타임 의존성 없음.
+
+[Unreleased]: https://github.com/dongheun89/kr-tax-deduction/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/dongheun89/kr-tax-deduction/releases/tag/v0.1.0
