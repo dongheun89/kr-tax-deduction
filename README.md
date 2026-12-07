@@ -1,5 +1,6 @@
 # kr-tax-deduction
 
+[![PyPI](https://img.shields.io/pypi/v/kr-tax-deduction.svg)](https://pypi.org/project/kr-tax-deduction/)
 [![CI](https://github.com/dongheun89/kr-tax-deduction/actions/workflows/ci.yml/badge.svg)](https://github.com/dongheun89/kr-tax-deduction/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -23,7 +24,7 @@
 pip install kr-tax-deduction
 ```
 
-PyPI 배포 전이거나 최신 `main` 을 쓰려면:
+아직 릴리스되지 않은 최신 `main` 을 쓰려면:
 
 ```bash
 pip install git+https://github.com/dongheun89/kr-tax-deduction
