@@ -42,6 +42,8 @@ test = ["pytest>=8.0"]
 
 [project.urls]
 Repository = "https://github.com/dongheun89/kr-tax-deduction"
+Issues = "https://github.com/dongheun89/kr-tax-deduction/issues"
+Changelog = "https://github.com/dongheun89/kr-tax-deduction/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/kr_tax_deduction"]

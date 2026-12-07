@@ -1,5 +1,11 @@
 # kr-tax-deduction
 
+[![CI](https://github.com/dongheun89/kr-tax-deduction/actions/workflows/ci.yml/badge.svg)](https://github.com/dongheun89/kr-tax-deduction/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+[English](#english)
+
 연말정산 **신용카드 등 사용금액 소득공제**(조세특례제한법 제126조의2)를 계산하는 작은 Python 패키지입니다.
 의존성은 없고 표준 라이브러리만 씁니다.
 
@@ -15,6 +21,12 @@
 
 ```bash
 pip install kr-tax-deduction
+```
+
+PyPI 배포 전이거나 최신 `main` 을 쓰려면:
+
+```bash
+pip install git+https://github.com/dongheun89/kr-tax-deduction
 ```
 
 ## 빠른 시작
@@ -96,6 +108,40 @@ uv run --with mypy -- mypy src
 uv run --with ruff -- ruff check src tests
 ```
 
+기여 방법은 [CONTRIBUTING.md](CONTRIBUTING.md), 변경 내역은 [CHANGELOG.md](CHANGELOG.md)를 보세요.
+
 ## 라이선스
 
 MIT. [moa](https://github.com/Tira-studying/moa)의 `tax_deduction.py` 에서 분리한 코드입니다.
+
+---
+
+## English
+
+A small, dependency-free Python package that estimates the Korean year-end tax
+settlement **income deduction for credit card and similar spending**
+(Restriction of Special Taxation Act, Article 126-2).
+
+- Deduction rates per spending kind (credit card, debit card / cash receipt,
+  culture, traditional market, public transit) and the order in which the
+  **25%-of-salary threshold** is consumed
+- **Base limit** (by number of children) and **additional limit**
+- Classifies a list of transactions into deduction kinds and projects the
+  year-end deduction
+- Input validation, full type hints, standard library only
+
+```python
+import kr_tax_deduction as tax
+
+result = tax.deduction(
+    {"credit": 20_000_000, "debit": 5_000_000, "transit": 1_000_000},
+    salary=50_000_000,
+    children=0,
+)
+print(result["deduction"])  # 3025000 (KRW)
+```
+
+Rules are included for spending in 2026. The result is an **estimate**: the
+authoritative figure comes from the National Tax Service (Hometax) year-end
+settlement data. Classification relies on merchant-name keywords, so see the
+limitations above (Korean) before relying on it.
