@@ -98,6 +98,24 @@ def test_classification_of_transactions() -> None:
     assert tax.classify(row(merchant="CGV"), types, False) == "credit"
 
 
+def test_market_flag_marks_traditional_market_spending() -> None:
+    types = {"우리": "debit"}
+    # 이름만으로는 전통시장을 알 수 없습니다. 호출하는 쪽이 준 구분만 믿습니다.
+    assert tax.classify(row(merchant="가상시장 상회"), types, True) == "credit"
+    assert tax.classify(row(merchant="가상시장 상회", market=1), types, True) == "market"
+    assert tax.classify(row(card="우리", market=True), types, True) == "market"
+    # 제외 대상은 구분이 있어도 공제 대상이 아닙니다.
+    assert tax.classify(row(market=1, excluded=1), types, True) is None
+    assert tax.classify(row(market=1, merchant="가상시장 상품권"), types, True) is None
+    assert tax.classify(row(market=1, payment_kind="manual"), types, True) is None
+    assert tax.classify(row(market=1, payment_kind="manual", cash_receipt=1), types, True) == "market"
+    settings = {"year": 2026, "salary": 40_000_000, "children": 0, "issuer_types": {}, "adjustments": {}}
+    result = tax.report([row(amount=12_000_000, market=1)], settings, 2026, date(2026, 12, 31))
+    assert result["by_kind"]["market"] == 12_000_000
+    # 문턱 1,000만원을 뺀 200만원 × 40%
+    assert result["deduction"] == 800_000
+
+
 def test_report_adds_adjustments_counts_months_and_projects_year_end() -> None:
     settings = {
         "year": 2026,
