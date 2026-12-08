@@ -93,6 +93,7 @@ def classify(row: Mapping[str, Any], issuer_types: Mapping[str, str], culture_al
 
     ``row`` 는 ``card`` · ``merchant`` · ``actual_merchant`` · ``amount`` · ``used_on`` ·
     ``category_key`` · ``payment_kind`` · ``excluded`` 키를 가진 매핑입니다.
+    선택 키: ``cash_receipt`` (직접 입력 거래에 현금영수증을 받았는지), ``market`` (전통시장 사용분인지).
 
     카드사를 '혼합'(신용·체크 함께 사용)으로 두면 공제율이 낮은 신용카드로 보수적으로 계산합니다.
     """
@@ -106,6 +107,9 @@ def classify(row: Mapping[str, Any], issuer_types: Mapping[str, str], culture_al
     name = key(row.get("actual_merchant") or row["merchant"])
     if any(word in name for word in map(key, EXCLUDED_WORDS)):
         return None
+    # 전통시장은 가맹점 이름으로 알 수 없어, 카드사·홈택스 자료의 구분을 ``market`` 키로 받습니다.
+    if row.get("market"):
+        return "market"
     if "택시" not in name and any(word in name for word in map(key, TRANSIT_WORDS)):
         return "transit"
     if culture_allowed and any(word in name for word in map(key, CULTURE_WORDS)):
