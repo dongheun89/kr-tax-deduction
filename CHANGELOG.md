@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-08
+
 ### Added
 
 - 2025년 사용분 규칙(`RULES[2025]`). 기본한도가 자녀 수와 무관한 점만 2026년과 다릅니다.
@@ -24,5 +26,6 @@
 - `rules_for()`, `RULES` — 2026년 사용분 규칙. 없는 연도는 최신 규칙으로 대체하고 알려 줌.
 - 타입 힌트(`py.typed`), 런타임 의존성 없음.
 
-[Unreleased]: https://github.com/dongheun89/kr-tax-deduction/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/dongheun89/kr-tax-deduction/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/dongheun89/kr-tax-deduction/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/dongheun89/kr-tax-deduction/releases/tag/v0.1.0

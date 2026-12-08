@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "kr-tax-deduction"
-version = "0.1.0"
+version = "0.2.0"
 description = "연말정산 신용카드 등 소득공제 계산기 (조세특례제한법 제126조의2)"
 readme = "README.md"
 requires-python = ">=3.10"
