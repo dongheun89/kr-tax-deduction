@@ -171,8 +171,8 @@ def report(
     """올해 거래로 종류별 사용액, 자료가 있는 달, 연말 예상, 예상 공제액을 만듭니다.
 
     ``settings`` 는 :func:`validate_settings` 가 돌려주는 모양(또는 같은 키를 가진 매핑)입니다.
-    연말 예상은 자료가 있는 달의 평균으로 올해 남은 달을 채웁니다. 이번 달은 진행 중이라 남은 달에
-    넣지 않습니다.
+    연말 예상은 자료가 있는 달의 종류별 평균으로 올해 남은 달을 채웁니다. 이번 달은 진행 중이라
+    남은 달에 넣지 않습니다.
     """
     rules, fallback = rules_for(year)
     low = settings["salary"] <= rules["salary_line"]
@@ -194,7 +194,11 @@ def report(
     current_month = today.month if today.year == year else (12 if today.year > year else 0)
     left = max(0, 12 - current_month)
     average = int(sum(transaction_spent.values()) / len(months)) if months else 0
-    projected_spent = {**spent, "credit": spent["credit"] + average * left}
+    # 남은 달은 지금까지 거래의 종류별 비중대로 채웁니다. 체크카드·대중교통 위주로 쓰는 사람의
+    # 예상분을 전부 신용카드(15%)로 보면 예상 공제액이 낮게 나옵니다.
+    projected_spent = {
+        kind: spent[kind] + (int(transaction_spent[kind] / len(months)) * left if months else 0) for kind in KINDS
+    }
     projection = deduction(projected_spent, settings["salary"], settings["children"], rules)
     return {
         "year": year,
