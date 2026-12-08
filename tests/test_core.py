@@ -139,6 +139,31 @@ def test_report_adds_adjustments_counts_months_and_projects_year_end() -> None:
     assert tax.report([], settings, 2031, date(2031, 1, 5))["fallback_rules"] is True
 
 
+def test_projection_keeps_the_mix_of_kinds_seen_so_far() -> None:
+    settings = {
+        "year": 2026,
+        "salary": 40_000_000,
+        "children": 0,
+        "issuer_types": {"우리": "debit"},
+        "adjustments": {"market": 500_000},
+    }
+    rows = [
+        row(card="우리", used_on="2026-05-10", amount=3_000_000),
+        row(card="우리", used_on="2026-06-10", amount=3_000_000),
+        row(merchant="서울교통공사 지하철", used_on="2026-06-11", amount=200_000),
+    ]
+    result = tax.report(rows, settings, 2026, date(2026, 6, 30))
+    assert (result["monthly_average"], result["months_left"]) == (3_100_000, 6)
+    # 남은 6달: 체크 300만×6, 대중교통 10만×6. 직접 더한 금액은 한 번만 셉니다.
+    by_kind = result["transaction_spent"]
+    assert (by_kind["debit"], by_kind["transit"], by_kind["credit"]) == (6_000_000, 200_000, 0)
+    projection = result["projection"]
+    assert projection["spent"] == 6_000_000 + 18_000_000 + 200_000 + 600_000 + 500_000
+    # 문턱 1,000만원은 체크카드에서 뺍니다: 1,400만×30% + 50만×40% + 80만×40% = 472만원
+    assert projection["gross"] == 4_720_000
+    assert tax.report([], settings, 2026, date(2026, 6, 30))["projection"]["spent"] == 500_000
+
+
 def test_settings_validation() -> None:
     good = {
         "year": 2026,
