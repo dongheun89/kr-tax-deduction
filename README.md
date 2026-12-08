@@ -81,7 +81,9 @@ print(report["projection"]["deduction"])  # 연말 예상 공제액
 `payment_kind`(`card`·`manual`·`bank`), `excluded`(0/1). `payment_kind="manual"` 은 현금영수증을
 받은 경우(`cash_receipt`)만 공제 대상입니다.
 
-### 2026년 사용분 기준 값
+### 연도별 기준 값
+
+공제율은 2025년·2026년 사용분이 같습니다.
 
 | 종류 | 공제율 |
 |---|---|
@@ -90,8 +92,17 @@ print(report["projection"]["deduction"])  # 연말 예상 공제액
 | 도서·공연·영화 등 문화비 (총급여 7천만원 이하) | 30% |
 | 전통시장·대중교통 | 40% |
 
-기본한도(총급여 7천만원 이하 / 초과): 자녀 0명 300만/250만, 1명 350만/275만, 2명 이상 400만/300만.
-추가한도: 7천만원 이하 300만, 초과 200만.
+기본한도(총급여 7천만원 이하 / 초과):
+
+| 사용 연도 | 자녀 0명 | 자녀 1명 | 자녀 2명 이상 |
+|---|---|---|---|
+| 2025 | 300만 / 250만 | 300만 / 250만 | 300만 / 250만 |
+| 2026 | 300만 / 250만 | 350만 / 275만 | 400만 / 300만 |
+
+추가한도(두 해 모두): 7천만원 이하 300만, 초과 200만.
+
+`deduction()` 에 `rules` 를 주지 않으면 가장 최근 연도(2026) 규칙을 씁니다. 2025년 사용분은
+`rules=tax.rules_for(2025)[0]` 을 넘기거나 `report(..., year=2025, ...)` 를 쓰세요.
 
 ## 한계
 
@@ -142,7 +153,7 @@ result = tax.deduction(
 print(result["deduction"])  # 3025000 (KRW)
 ```
 
-Rules are included for spending in 2026. The result is an **estimate**: the
+Rules are included for spending in 2025 and 2026. The result is an **estimate**: the
 authoritative figure comes from the National Tax Service (Hometax) year-end
 settlement data. Classification relies on merchant-name keywords, so see the
 limitations above (Korean) before relying on it.

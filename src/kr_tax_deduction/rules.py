@@ -8,8 +8,19 @@ from __future__ import annotations
 
 from typing import Any, Final
 
-# 조세특례제한법 제126조의2, 2026년 사용분 기준.
+# 조세특례제한법 제126조의2. 연도는 카드를 쓴 해(귀속 연도)입니다.
 RULES: Final[dict[int, dict[str, Any]]] = {
+    2025: {
+        "threshold_rate": 0.25,
+        "rates": {"credit": 0.15, "debit": 0.30, "culture": 0.30, "market": 0.40, "transit": 0.40},
+        # 2025년 사용분까지는 기본한도가 자녀 수와 무관합니다. 2026년과 같은 모양을 유지하려고 같은 값을 세 번 둡니다.
+        "salary_line": 70_000_000,
+        "basic_limit": {
+            "low": [3_000_000, 3_000_000, 3_000_000],
+            "high": [2_500_000, 2_500_000, 2_500_000],
+        },
+        "extra_limit": {"low": 3_000_000, "high": 2_000_000},
+    },
     2026: {
         "threshold_rate": 0.25,
         "rates": {"credit": 0.15, "debit": 0.30, "culture": 0.30, "market": 0.40, "transit": 0.40},
