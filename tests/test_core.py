@@ -46,6 +46,28 @@ def test_children_raise_basic_limit_and_high_salary_moves_culture_to_credit() ->
     assert high["gross"] == int((30_000_000 - 20_000_000) * 0.15)
 
 
+def test_2025_basic_limit_ignores_children() -> None:
+    rules, fallback = tax.rules_for(2025)
+    assert fallback is False
+    spent = {"credit": 60_000_000}
+    # 2025년 사용분: 자녀 수와 무관하게 300만원(총급여 7천만원 초과 250만원).
+    for children in (0, 1, 3):
+        assert tax.deduction(spent, 50_000_000, children, rules)["deduction"] == 3_000_000
+        assert tax.deduction(spent, 80_000_000, children, rules)["basic_limit"] == 2_500_000
+    # 공제율과 추가한도는 2026년과 같습니다: 750만×15% + 500만×30% + 100만×40% = 302.5만원
+    result = tax.deduction({"credit": 20_000_000, "debit": 5_000_000, "transit": 1_000_000}, 50_000_000, 2, rules)
+    assert (result["basic_limit"], result["extra"], result["deduction"]) == (3_000_000, 25_000, 3_025_000)
+
+
+def test_report_uses_the_rules_of_the_spending_year() -> None:
+    settings = {"year": 2025, "salary": 50_000_000, "children": 2, "issuer_types": {}, "adjustments": {}}
+    rows = [row(used_on="2025-05-10", amount=60_000_000)]
+    result = tax.report(rows, settings, 2025, date(2026, 1, 20))
+    assert (result["rules_year"], result["fallback_rules"]) == (2025, False)
+    assert result["deduction"] == 3_000_000
+    assert tax.report(rows, {**settings, "year": 2026}, 2026, date(2027, 1, 20))["basic_limit"] == 4_000_000
+
+
 def test_below_threshold_reports_remaining_amount() -> None:
     result = tax.deduction({"credit": 4_000_000}, 40_000_000, 0, RULES)
     assert (result["to_threshold"], result["deduction"]) == (6_000_000, 0)
